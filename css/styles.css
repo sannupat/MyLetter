@@ -1,0 +1,731 @@
+:root {
+  --color-page: #cfebf9;
+  --color-sky-top: #e8f6fd;
+  --color-sky-middle: #bedff2;
+  --color-sky-bottom: #e3ebf6;
+  --color-text: #294b62;
+  --color-text-soft: #566b7a;
+  --color-text-muted: #637581;
+  --color-title: #446a83;
+  --color-heading: #375f79;
+  --color-accent: #ad617e;
+  --color-milk-pink: #bb748f;
+  --color-heart: #d781a0;
+  --color-stamp: #d589a4;
+  --color-focus: #a94970;
+  --color-paper: #fffefa;
+  --color-border: #aecbdc;
+  --color-border-soft: #c1dbe8;
+  --color-line: #cadee9;
+  --color-tape: #f6c7d2da;
+  --color-callout: #e9f3fb;
+  --color-share: #476577;
+  --color-debug: #223a4a;
+
+  /* Buttons */
+  --button-bg: #e2f0fa;
+  --button-border: #92b5cd;
+  --button-text: #284d67;
+  --button-toolbar-bg: #fffffff2;
+  --pink-bg: #f7d4df;
+  --pink-border: #d29ab2;
+  --pink-text: #92516a;
+
+  /* Envelope */
+  --envelope-back: #c3dbeb;
+  --envelope-edge: #a0b6ca;
+  --envelope-front: #d9eaf6;
+  --envelope-flap: #eef7fd;
+
+  /* Shape — change these to resize or reshape the card */
+  --card-width: 500px;
+  --card-radius: 22px;
+  --card-padding: clamp(24px, 6vw, 36px);
+  --shadow-card: 0 14px 45px #334f6b24;
+
+  /* Typography */
+  --font-body: "Kanit", system-ui, "Tahoma", sans-serif;
+  --font-title: var(--font-body);
+  --font-letter: var(--font-body);
+
+  --envelope-scale: 1;
+}
+
+
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font: 18px/1.8 var(--font-body);
+}
+
+/* Sky gradient behind everything. The GIF (if any) is painted on top of it. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    150deg,
+    var(--color-sky-top),
+    var(--color-sky-middle) 70%,
+    var(--color-sky-bottom)
+  );
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1 {
+  margin: 12px 0;
+  color: var(--color-title);
+  font: 500 52px/1.25 var(--font-title);
+}
+
+h2 {
+  margin: 0 0 18px;
+  color: var(--color-heading);
+  font-size: clamp(24px, 5vw, 32px);
+  line-height: 1.5;
+}
+
+p {
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line; /* lets "\n" in content.js become a line break */
+}
+
+
+
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.toolbar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+/* Music button: a round icon (the speaker is drawn in index.html) */
+.music-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--button-toolbar-bg);
+  box-shadow: 0 4px 14px #334f6b1f;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+}
+
+.music-toggle:active {
+  transform: scale(0.92);
+}
+
+.music-toggle .icon {
+  grid-area: 1 / 1;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.music-toggle .icon__fill {
+  fill: currentColor;
+}
+
+/* Playing → speaker with sound waves. Paused → speaker with a cross. */
+.music-toggle .icon--on {
+  display: none;
+}
+
+.music-toggle[data-state="playing"] .icon--on {
+  display: block;
+}
+
+.music-toggle[data-state="playing"] .icon--off {
+  display: none;
+}
+
+/* The browser blocked autoplay: nudge the reader to tap it */
+.music-toggle[data-state="retry"] {
+  animation: hint-pulse 1.6s ease-in-out infinite;
+}
+
+.scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 82px 18px 48px;
+}
+
+.card {
+  position: relative;
+  width: min(100%, var(--card-width));
+  padding: var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+/* Thin inner frame */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: calc(var(--card-radius) - 9px);
+  pointer-events: none;
+}
+
+/* Pink tape on top */
+.card::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 85px;
+  height: 25px;
+  background: var(--color-tape);
+  transform: translateX(-50%) rotate(-5deg);
+}
+
+.page {
+  animation: page-in 0.35s ease-out;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+
+/* 4. Buttons & hints
+   -------------------------------------------------------------------------- */
+
+button {
+  min-height: 46px;
+  padding: 11px 23px;
+  border: 1px solid var(--button-border);
+  border-radius: 28px;
+  background: var(--button-bg);
+  color: var(--button-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.button--pink {
+  border-color: var(--pink-border);
+  background: var(--pink-bg);
+  color: var(--pink-text);
+}
+
+.button--ghost {
+  background: white;
+  color: var(--color-text-soft);
+  font-weight: 400;
+}
+
+.page button {
+  max-width: 100%;
+}
+
+/* Small muted call-to-action text ("please click …") */
+.hint {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+
+@keyframes hint-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+
+/* 5. Envelope (cover)
+   -------------------------------------------------------------------------- */
+
+.cover__title { color: var(--color-milk-pink); }
+
+.cover__teaser {
+  margin-bottom: 0;
+}
+
+/* The whole envelope is one button. Its parts are stacked with z-index:
+   back (0) < letter paper (2) < front pocket (3) < flap (4) < seal (5).
+   While it opens, the flap drops behind the paper (1) and the paper comes
+   to the front (6) once it has cleared the pocket. */
+.envelope {
+  position: relative;
+  display: block;
+  width: min(260px, 86%);
+  height: 164px;
+  margin: 40px auto 10px;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  perspective: 800px;
+  -webkit-tap-highlight-color: transparent;
+  animation: envelope-bob 2.6s ease-in-out infinite;
+}
+
+.envelope:focus-visible {
+  border-radius: 6px;
+  outline-offset: 10px;
+}
+
+.envelope > span {
+  position: absolute;
+  display: block;
+}
+
+.envelope__back {
+  inset: 0;
+  border: 1px solid var(--envelope-edge);
+  border-radius: 4px;
+  background: var(--envelope-back);
+  box-shadow: 0 8px 14px #334f6b15;
+}
+
+.envelope__paper {
+  z-index: 2;
+  top: 10px;
+  right: 8%;
+  bottom: 10px;
+  left: 8%;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 3px;
+  background: var(--color-paper);
+  box-shadow: 0 2px 6px #334f6b14;
+}
+
+/* Tiny ruled lines on the paper peeking out of the envelope */
+.envelope__paper::before {
+  content: "";
+  position: absolute;
+  top: 44px;
+  right: 14%;
+  left: 14%;
+  height: 46px;
+  background: repeating-linear-gradient(
+    var(--color-line) 0 2px,
+    transparent 2px 12px
+  );
+}
+
+.envelope__paper::after {
+  content: "♡";
+  position: absolute;
+  top: 8px;
+  right: 0;
+  left: 0;
+  color: var(--color-heart);
+  font: 22px/32px var(--font-title);
+  text-align: center;
+}
+
+/* Front pocket: a rectangle with a V notch cut into the top edge */
+.envelope__front {
+  z-index: 3;
+  inset: 0;
+  border-radius: 4px;
+  background: var(--envelope-front);
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Flap: ONE triangle hinged on the envelope's top edge. It turns 180° around
+   that edge; its colour and layer change at the exact moment it is edge-on
+   (see flap-swap), so there is no seam and no two-sided 3D trickery. */
+.envelope__flap {
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 62%;
+  background: var(--envelope-flap);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+}
+
+.envelope__seal {
+  z-index: 5;
+  top: 60%;
+  left: 50%;
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
+  border: 1px solid var(--pink-border);
+  border-radius: 50%;
+  background: var(--pink-bg);
+  box-shadow: 0 2px 6px #7339541f;
+  color: var(--color-heart);
+  font: 22px/40px var(--font-title);
+  text-align: center;
+  transition:
+    opacity 0.3s ease,
+    transform 0.45s ease;
+}
+
+/* Opening sequence. The paper clears the pocket before the reading card appears. */
+
+.envelope.is-open {
+  pointer-events: none;
+}
+
+.is-open .envelope__seal {
+  opacity: 0;
+  transform: scale(1.4) rotate(-12deg);
+}
+
+.is-open .envelope__flap {
+  animation:
+    flap-turn calc(1150ms * var(--envelope-scale)) cubic-bezier(0.45, 0, 0.25, 1) calc(140ms * var(--envelope-scale)) forwards,
+    flap-swap calc(1150ms * var(--envelope-scale)) linear calc(140ms * var(--envelope-scale)) forwards,
+    envelope-rest calc(650ms * var(--envelope-scale)) ease calc(2240ms * var(--envelope-scale)) forwards;
+}
+
+.is-open .envelope__paper {
+  animation: paper-float calc(1430ms * var(--envelope-scale)) cubic-bezier(.42,0,.28,1) calc(1100ms * var(--envelope-scale)) forwards;
+}
+
+/* The turn itself: one smooth ease from closed to fully open. */
+@keyframes flap-turn {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(180deg);
+  }
+}
+
+/* Swap face + layer when the flap is edge-on (38.75% of the turn with the
+   easing above = exactly 90°). Discrete steps, so nothing slides or flickers. */
+@keyframes flap-swap {
+  0%,
+  38.7% {
+    z-index: 4;
+    background: var(--envelope-flap);
+  }
+  38.8%,
+  100% {
+    z-index: 1;
+    background: var(--envelope-front);
+  }
+}
+
+@keyframes paper-float {
+  to { transform: translate3d(0, -154px, 0); }
+}
+
+#cover.is-opening .cover__title,
+#cover.is-opening .cover__teaser,
+#cover.is-opening .hint {
+  opacity: 0;
+  transition: opacity calc(650ms * var(--envelope-scale)) ease;
+}
+
+/* Leave the lifted sheet visible while the envelope behind it recedes. */
+.is-open .envelope__back,
+.is-open .envelope__front,
+.is-open .envelope__paper::before,
+.is-open .envelope__paper::after,
+.card--opening::before,
+.card--opening::after {
+  animation: envelope-rest calc(650ms * var(--envelope-scale)) ease calc(2240ms * var(--envelope-scale)) forwards;
+}
+
+.card--opening {
+  animation: cover-frame-out calc(650ms * var(--envelope-scale)) ease calc(2240ms * var(--envelope-scale)) forwards;
+}
+
+@keyframes envelope-rest {
+  to { opacity: 0; }
+}
+
+@keyframes cover-frame-out {
+  to {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.letter--arriving .letter__greeting,
+.letter--arriving .letter__reading,
+.letter--arriving .letter__hint {
+  opacity: 0;
+}
+
+@keyframes envelope-bob {
+  50% {
+    transform: translateY(-5px) rotate(-1.2deg);
+  }
+}
+
+
+/* 6. Letter
+   -------------------------------------------------------------------------- */
+
+/* The reading card has its own dimensions and stays within the viewport. */
+.card--reading {
+  width: min(100%, 510px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.card--reading::before,
+.card--reading::after {
+  display: none;
+}
+
+#note { animation: none; }
+
+.letter {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: clamp(254px, 44svh, 304px);
+  padding: clamp(24px, 5vw, 34px) clamp(24px, 7vw, 48px);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
+  font: 400 17px/1.55 var(--font-letter);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.letter::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.letter__greeting {
+  color: var(--color-accent);
+  font-size: 16px;
+  text-align: left;
+}
+
+.letter__reading {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  padding-block: 5px;
+}
+
+.letter__reveal-window {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.15em;
+}
+
+.letter__message {
+  display: block;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: clamp(19px, 5vw, 25px);
+  line-height: 1.55;
+}
+
+.letter__highlight { color: var(--color-accent); font-weight: 600; }
+
+.letter__hint {
+  font-size: 13px;
+  color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter:not(.letter--arriving) .letter__hint {
+    animation: letter-hint-nudge 6s ease-in-out 3;
+  }
+}
+
+@keyframes letter-hint-nudge {
+  0%, 69%, 83%, 100% { transform: translateY(0); }
+  76% { transform: translateY(-2px); }
+}
+
+/* Keep the address at the upper left and the hint below it. */
+.letter--title-only {
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  padding-inline: clamp(25px, 6vw, 38px);
+}
+
+.letter--title-only .letter__greeting {
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-milk-pink);
+}
+
+.letter:not(.letter--title-only) .letter__greeting,
+.letter--title-only .page-heart,
+.letter--title-only .letter__reading {
+  display: none;
+}
+
+/* 7. Question page
+   -------------------------------------------------------------------------- */
+
+.page-heart {
+  display: block;
+  flex: none;
+  justify-self: center;
+  margin: 0 auto 12px;
+  fill: none;
+  stroke: #cc809c;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.letter .page-heart {
+  margin-bottom: 0;
+}
+
+.letter--arriving .page-heart {
+  opacity: 0;
+}
+
+.choices {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  margin-top: 24px;
+}
+
+#later {
+  transition: transform 0.25s ease;
+}
+
+#later:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+
+/* 8. Celebration page
+   -------------------------------------------------------------------------- */
+
+.callout {
+  margin-top: 24px;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--color-callout);
+}
+
+.share {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 22px;
+  color: var(--color-share);
+  font-size: 14px;
+}
+
+
+/* 9. Effects
+   -------------------------------------------------------------------------- */
+
+.rain {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rain__heart {
+  position: absolute;
+  top: -36px;
+  color: var(--heart-color);
+  font: normal var(--heart-size) Georgia;
+  animation: rain-drop var(--fall-duration) linear var(--fall-delay) infinite;
+  will-change: transform;
+}
+
+@keyframes rain-drop {
+  to {
+    transform: translate3d(var(--drift), calc(100dvh + 60px), 0) rotate(75deg);
+  }
+}
+
+/* Debug frame-rate meter, enabled with ?fps=1 */
+.fps-meter {
+  position: fixed;
+  bottom: 4px;
+  left: 4px;
+  padding: 4px;
+  background: var(--color-debug);
+  color: white;
+  font: 13px monospace;
+}
+
+
+/* 10. Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rain {
+    display: none;
+  }
+}
+

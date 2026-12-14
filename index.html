@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ถึงเธอ ♡</title>
+
+  <!-- Kanit: the one font used for every piece of text. Falls back to system fonts when offline. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap">
+
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <!-- Classic scripts (no modules) so the page also works when opened straight from disk. Order matters. -->
+  <script defer src="./sheet-config.js"></script>
+  <script defer src="./js/content.js"></script>
+  <script defer src="./js/sheet-tracker.js"></script>
+  <script defer src="./js/main.js"></script>
+</head>
+
+<body>
+  <!-- Background video (source is set in js/content.js; hidden when the reader prefers reduced motion) -->
+  <video id="backdrop" class="backdrop" muted loop playsinline autoplay preload="auto" aria-hidden="true" hidden></video>
+
+  <div class="toolbar">
+    <!-- Music on/off. Icon only: main.js switches data-state (playing | paused | retry) and the aria-label. -->
+    <button id="musicToggle" class="music-toggle" type="button" data-state="paused">
+      <svg class="icon icon--on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="icon__fill" d="M11 5 6.5 9H3.5v6h3L11 19z"/>
+        <path d="M15 9.2a4 4 0 0 1 0 5.6"/>
+        <path d="M18 6.5a8 8 0 0 1 0 11"/>
+      </svg>
+      <svg class="icon icon--off" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="icon__fill" d="M11 5 6.5 9H3.5v6h3L11 19z"/>
+        <path d="M15.5 9.5l5 5"/>
+        <path d="M20.5 9.5l-5 5"/>
+      </svg>
+    </button>
+  </div>
+
+  <main class="scene">
+    <article class="card">
+
+      <!-- 1 · Cover: closed envelope -->
+      <section id="cover" class="page">
+        <h1 class="cover__title" data-text="cover.title"></h1>
+        <p class="cover__teaser" data-text="cover.teaser"></p>
+
+        <button id="envelope" class="envelope" type="button">
+          <span class="envelope__back"></span>
+          <span class="envelope__paper"></span>
+          <span class="envelope__front"></span>
+          <span class="envelope__flap"></span>
+          <span class="envelope__seal">♥</span>
+        </button>
+
+        <p class="hint" data-text="cover.hint"></p>
+      </section>
+
+      <section id="note" class="page" data-progress="0" hidden>
+        <button id="letter" class="letter letter--title-only" type="button"
+                aria-labelledby="letterHeading letterMessage"
+                aria-describedby="letterHint">
+          <svg class="page-heart" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 27C13 24 3 17 3 11a7 7 0 0 1 13-3.6A7 7 0 0 1 29 11c0 6-10 13-13 16Z"/></svg>
+          <span id="letterHeading" class="letter__greeting" data-text="letter.greeting"></span>
+          <span class="letter__reading" aria-live="polite" aria-atomic="true">
+            <span class="letter__reveal-window">
+              <span id="letterMessage" class="letter__message"></span>
+            </span>
+          </span>
+          <span id="letterHint" class="letter__hint" data-text="letter.nextHint"></span>
+        </button>
+      </section>
+
+      <!-- 3 · The question -->
+      <section id="ask" class="page" hidden>
+        <svg class="page-heart" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 27C13 24 3 17 3 11a7 7 0 0 1 13-3.6A7 7 0 0 1 29 11c0 6-10 13-13 16Z"/></svg>
+        <h2 data-text="question.title"></h2>
+        <div class="choices">
+          <button id="yes" class="button--pink" type="button" data-text="question.yes"></button>
+          <button id="later" class="button--ghost" type="button" data-text="question.later"></button>
+        </div>
+      </section>
+
+      <!-- 4 · Celebration -->
+      <section id="end" class="page" hidden>
+        <svg class="page-heart" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 27C13 24 3 17 3 11a7 7 0 0 1 13-3.6A7 7 0 0 1 29 11c0 6-10 13-13 16Z"/></svg>
+        <h2 data-text="celebration.title"></h2>
+        <p data-text="celebration.text"></p>
+        <p class="callout" data-text="celebration.callout"></p>
+      </section>
+
+      <!-- Optional: appears only when a Google Sheets endpoint is configured (see sheet-config.js) -->
+      <label id="shareBox" class="share" hidden>
+        <input type="checkbox" id="shareToggle" autocomplete="off">
+        <span data-text="ui.shareLabel"></span>
+      </label>
+
+    </article>
+  </main>
+
+  <div id="rain" class="rain" aria-hidden="true"></div>
+  <audio id="song" loop preload="none"></audio>
+</body>
+</html>
